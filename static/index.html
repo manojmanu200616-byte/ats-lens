@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATS Lens — Executive Resume &amp; ATS Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <canvas id="webgl-bg" aria-hidden="true"></canvas>
+  <div class="ambient-vignette" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Swiss Editorial Masthead -->
+    <header class="masthead anim-entry">
+      <div class="brand">
+        <div class="brand-monogram">A</div>
+        <div class="brand-wordmark">ATS <em>Lens</em></div>
+        <span class="brand-edition">Executive Audit Suite</span>
+      </div>
+
+      <div class="masthead-actions">
+        <button class="ghost-btn" id="theme-toggle-btn" type="button" aria-label="Toggle Light/Dark Theme">
+          <span id="theme-icon">☀</span>
+          <span id="theme-label">Light Mode</span>
+        </button>
+        <button class="ghost-btn" id="auth-trigger-btn" type="button">
+          <span>Sign In / Sign Up</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Guided 4-Step Executive Stepper -->
+    <nav class="stepper-bar anim-entry" role="tablist" aria-label="Guided Audit Workflow">
+      <button class="step-tab active" data-step="1" role="tab" aria-selected="true" type="button">
+        <span class="step-num">Section 01</span>
+        <span class="step-title">Candidate Dossier &amp; Mandate</span>
+      </button>
+      <button class="step-tab" data-step="2" role="tab" aria-selected="false" type="button">
+        <span class="step-num">Section 02</span>
+        <span class="step-title">Diagnostic Score &amp; Improvements</span>
+      </button>
+      <button class="step-tab" data-step="3" role="tab" aria-selected="false" type="button">
+        <span class="step-num">Section 03</span>
+        <span class="step-title">Unstop Mandates &amp; Market Skills</span>
+      </button>
+      <button class="step-tab" data-step="4" role="tab" aria-selected="false" type="button">
+        <span class="step-num">Section 04</span>
+        <span class="step-title">Live AI Video Mock Interview</span>
+      </button>
+    </nav>
+
+    <!-- STEP 01: RESUME & TARGET -->
+    <section id="step-1" class="step-panel active">
+      <div class="editorial-head anim-entry">
+        <div>
+          <h1 class="editorial-title">Executive evaluation across <em>every</em> ATS engine.</h1>
+          <p class="editorial-lead">
+            Submit a candidate resume and target mandate, or inspect any career portal URL to trace exact scoring formulas, parser risks, and achievable score lift.
+          </p>
+        </div>
+      </div>
+
+      <div class="split-editorial spotlight-surface anim-entry">
+        <div class="split-pane">
+          <div class="pane-meta">
+            <span class="kicker">01.A // Candidate Resume</span>
+            <span class="mono-stat" id="resume-meta">0 words</span>
+          </div>
+
+          <label class="drop-strip" id="resume-dropzone" for="resume-file">
+            <span style="font-size: 12.5px;"><strong>Drop PDF, DOCX, MD, or TXT</strong> — parsed locally</span>
+            <span class="mono-stat" id="file-badge">No file</span>
+            <input id="resume-file" type="file" accept=".pdf,.docx,.txt,.md,.html" hidden />
+          </label>
+
+          <textarea id="resume-input" class="editor-area" placeholder="Paste your resume text or drop a file above..."></textarea>
+        </div>
+
+        <div class="split-pane">
+          <div class="pane-meta">
+            <span class="kicker">01.B // Target Role & Website Probe</span>
+            <button class="ghost-btn" id="toggle-url-drawer" type="button">Probe URL ↓</button>
+          </div>
+
+          <div class="url-drawer" id="url-drawer">
+            <div class="kicker" style="margin-bottom: 8px;">Reverse-Engineer Any Job / ATS URL</div>
+            <div class="url-inline-row">
+              <input id="probe-url-input" class="input-line" type="url" placeholder="https://boards.greenhouse.io/... or any job / ATS URL" />
+              <button id="probe-btn" class="ghost-btn" type="button">Inspect & Import</button>
+            </div>
+            <div id="probe-results" style="margin-top: 10px;"></div>
+          </div>
+
+          <input id="job-title-input" class="input-line" style="margin-bottom: 10px;" placeholder="Target Job Title (e.g. Senior Full-Stack Engineer)" />
+          <textarea id="jd-input" class="editor-area jd" placeholder="Paste the job description or use Probe URL above..."></textarea>
+        </div>
+      </div>
+
+      <div class="action-footer anim-entry">
+        <div class="presets-strip" id="presets-bar">
+          <span class="kicker">Sample Presets:</span>
+          <!-- Populated dynamically -->
+        </div>
+        <button id="analyze-btn" class="solid-btn" type="button">
+          Analyze & Continue →
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 02: SCORE, DECOMPILE & IMPROVEMENTS -->
+    <section id="step-2" class="step-panel">
+      <div class="score-mast spotlight-surface">
+        <div class="score-mast-left">
+          <div class="arc-wrap">
+            <svg class="arc-svg" viewBox="0 0 148 148">
+              <circle class="arc-track" cx="74" cy="74" r="62"></circle>
+              <circle class="arc-fill" id="gauge-fill" cx="74" cy="74" r="62"></circle>
+            </svg>
+            <div class="arc-center">
+              <div class="serif-score" id="overall-score">0.0</div>
+              <span class="kicker" style="font-size: 9px; margin-top: 4px;">Meta Score</span>
+            </div>
+          </div>
+
+          <div style="flex: 1; min-width: 220px;">
+            <span class="grade-tag" id="grade-badge">Awaiting Audit</span>
+            <h2 class="score-verdict" id="score-headline">Run Step 01 to score your resume</h2>
+            <p class="score-subcopy" id="score-desc">
+              Evaluates hard/soft skills, BM25 relevance, Workday structure, and improvement ceiling.
+            </p>
+            <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--hairline);">
+              <div>
+                <div class="kicker" style="font-size: 9px;">Hard Skills</div>
+                <div class="mono-stat" id="stat-hard">—</div>
+              </div>
+              <div>
+                <div class="kicker" style="font-size: 9px;">BM25 Fit</div>
+                <div class="mono-stat" id="stat-bm25">—</div>
+              </div>
+              <div>
+                <div class="kicker" style="font-size: 9px;">Impact</div>
+                <div class="mono-stat" id="stat-impact">—</div>
+              </div>
+              <div>
+                <div class="kicker" style="font-size: 9px;">Ceiling</div>
+                <div class="mono-stat" id="stat-ceiling" style="color: var(--emerald);">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="score-mast-right">
+          <div class="kicker" style="margin-bottom: 8px;">Multi-ATS Engine Benchmark</div>
+          <div id="engines-grid"></div>
+        </div>
+      </div>
+
+      <!-- Sub-Navigation inside Step 2 -->
+      <div class="subnav-strip" role="tablist">
+        <button class="subnav-btn active" data-subtab="improve" type="button">How Much Can It Improve</button>
+        <button class="subnav-btn" data-subtab="keywords" type="button">Keyword Matrix</button>
+        <button class="subnav-btn" data-subtab="parser" type="button">Parser & Traps</button>
+        <button class="subnav-btn" data-subtab="bullets" type="button">Bullet Audit</button>
+        <button class="subnav-btn" data-subtab="decompile" type="button">Decompile Lab (3D + Equations)</button>
+      </div>
+
+      <div class="subpane active" id="subtab-improve">
+        <div class="empty-note">Run an audit in Step 01 to compute your score ceiling and rewrite templates.</div>
+      </div>
+
+      <div class="subpane" id="subtab-keywords">
+        <div class="empty-note">Run an audit to inspect keyword gaps and canonical matches.</div>
+      </div>
+
+      <div class="subpane" id="subtab-parser">
+        <div class="empty-note">Run an audit to simulate Workday and Taleo parser extraction.</div>
+      </div>
+
+      <div class="subpane" id="subtab-bullets">
+        <div class="empty-note">Run an audit to score bullet action verbs and metrics.</div>
+      </div>
+
+      <div class="subpane" id="subtab-decompile">
+        <div class="decompile-split">
+          <div class="panel-box spotlight-surface">
+            <div class="pane-meta">
+              <span class="kicker">3D WebGL Signal Topology</span>
+              <span class="mono-stat">Three.js</span>
+            </div>
+            <canvas id="webgl-orb"></canvas>
+            <div class="pane-meta" style="margin-top: 14px;">
+              <span class="kicker">What-If Weight Simulator</span>
+              <button class="ghost-btn" id="reset-weights-btn" type="button">Reset</button>
+            </div>
+            <div id="weight-sliders"></div>
+            <div style="padding-top: 10px; border-top: 1px solid var(--hairline); display: flex; justify-content: space-between;">
+              <span class="kicker">Simulated Score</span>
+              <span class="mono-stat" id="sim-score" style="color: var(--accent); font-size: 15px;">—</span>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 18px;">
+            <div class="panel-box spotlight-surface">
+              <div class="pane-meta">
+                <span class="kicker">Reverse-Engineered Engine Equations</span>
+                <span class="mono-stat">Clean-Room Trace</span>
+              </div>
+              <div id="equations-list">
+                <div class="empty-note">Run an audit to inspect live formulas.</div>
+              </div>
+            </div>
+
+            <div class="panel-box spotlight-surface">
+              <div class="pane-meta">
+                <span class="kicker">BM25 Term Contributions</span>
+                <span class="mono-stat" id="entropy-pill">Entropy: —</span>
+              </div>
+              <div id="bm25-table-wrap">
+                <div class="empty-note">Run an audit to inspect stem IDF and BM25 delta.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-footer">
+        <button class="ghost-btn" id="back-step1-btn" type="button">← Edit Resume & Target</button>
+        <button class="solid-btn" id="goto-step3-btn" type="button">Next: Unstop Jobs & Market Skills →</button>
+      </div>
+    </section>
+
+    <!-- STEP 03: UNSTOP JOBS & MARKET SKILLS -->
+    <section id="step-3" class="step-panel">
+      <div class="editorial-head">
+        <div>
+          <h1 class="editorial-title">Next roles on <em>Unstop</em> &amp; market skill gaps.</h1>
+          <p class="editorial-lead">
+            Searches Unstop opportunities aligned with your resume, surfaces other high-demand skills required in the market, and lets you audit against any role in one click.
+          </p>
+        </div>
+        <span class="mono-stat" id="unstop-feed-badge">Ready</span>
+      </div>
+
+      <div class="unstop-toolbar spotlight-surface">
+        <input id="unstop-query-input" class="input-line" style="flex: 1; min-width: 220px;" placeholder="Filter by role or skill (e.g. Full Stack, Python, Design)..." />
+        <select id="unstop-type-select" class="select-clean" aria-label="Opportunity Type">
+          <option value="jobs">Jobs</option>
+          <option value="internships">Internships</option>
+        </select>
+        <button id="unstop-search-btn" class="solid-btn" type="button">Search Unstop & Market Skills</button>
+      </div>
+
+      <div class="unstop-cols">
+        <div class="panel-box spotlight-surface">
+          <div class="pane-meta">
+            <span class="kicker">Other Skills Required in Market</span>
+            <span class="mono-stat" id="market-skills-count">0 gaps</span>
+          </div>
+          <p class="score-subcopy" style="margin-bottom: 14px;">
+            Skills appearing frequently across matching Unstop listings that are missing from your resume.
+          </p>
+          <div id="market-skills-list">
+            <div class="empty-note">Click "Search Unstop & Market Skills" above.</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="pane-meta">
+            <span class="kicker">Recommended Unstop Opportunities</span>
+            <span class="mono-stat" id="unstop-jobs-count">0 roles</span>
+          </div>
+          <div id="unstop-jobs-list">
+            <div class="empty-note">Loading ranked Unstop roles...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-footer">
+        <button class="ghost-btn" id="back-step2-btn" type="button">← Back to Score & Improvements</button>
+        <button class="solid-btn" id="goto-step4-btn" type="button">Next: Live AI Mock Interview →</button>
+      </div>
+    </section>
+
+    <!-- STEP 04: LIVE VIDEO & VOICE AI MOCK INTERVIEW -->
+    <section id="step-4" class="step-panel">
+      <div class="editorial-head">
+        <div>
+          <h1 class="editorial-title">Live <em>AI voice &amp; video</em> interview studio.</h1>
+          <p class="editorial-lead">
+            Tailored to your uploaded resume and selected designation. Set your session duration, pause or extend time mid-session, and receive combined ATS and interview feedback.
+          </p>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="hud-pill" id="interview-timer-pill">
+            <span class="live-dot" id="interview-live-dot" style="display:none;"></span>
+            <span id="interview-timer">10:00</span>
+          </span>
+          <div id="live-time-controls" style="display:none; gap:6px; align-items:center;">
+            <button class="ghost-btn" id="timer-pause-btn" type="button">Pause</button>
+            <button class="ghost-btn" id="timer-minus-btn" type="button">-1m</button>
+            <button class="ghost-btn" id="timer-plus-btn" type="button">+1m</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Setup Bar -->
+      <div class="interview-setup-bar spotlight-surface">
+        <select id="interview-designation-select" class="select-clean" aria-label="Target Designation" style="min-width: 210px;">
+          <option value="Full-Stack Engineer">Full-Stack Engineer</option>
+          <option value="Backend Systems Engineer">Backend Systems Engineer</option>
+          <option value="AI / ML Engineer">AI / ML Engineer</option>
+          <option value="Frontend Design Engineer">Frontend Design Engineer</option>
+          <option value="Data & Analytics Engineer">Data &amp; Analytics Engineer</option>
+          <option value="Product Manager">Product Manager</option>
+        </select>
+        <input id="interview-custom-designation" class="input-line" style="flex: 1; min-width: 180px;" placeholder="Or custom designation (uses Step 01 role if blank)" />
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <label for="interview-duration-input" class="kicker" style="white-space:nowrap;">Time (min)</label>
+          <input id="interview-duration-input" class="input-line" type="number" min="0" max="60" value="10" style="width: 78px; font-family: var(--font-mono); text-align: center;" title="Enter 1–60 minutes, or 0 for untimed" />
+          <button class="ghost-btn dur-preset-btn" data-mins="5" type="button">5m</button>
+          <button class="ghost-btn dur-preset-btn active" data-mins="10" type="button">10m</button>
+          <button class="ghost-btn dur-preset-btn" data-mins="15" type="button">15m</button>
+          <button class="ghost-btn dur-preset-btn" data-mins="0" type="button">Untimed</button>
+        </div>
+        <label class="ghost-btn" style="cursor:pointer;">
+          <input id="interview-tts-toggle" type="checkbox" checked style="accent-color:var(--accent);" />
+          <span>Voice AI (TTS)</span>
+        </label>
+        <button id="start-interview-btn" class="solid-btn" type="button">Start Mock Interview</button>
+      </div>
+
+      <!-- Active Interview Stage -->
+      <div id="interview-stage" class="interview-stage" style="display: none;">
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="panel-box spotlight-surface" style="padding:16px;">
+            <div class="video-frame">
+              <video id="candidate-video" autoplay muted playsinline></video>
+              <div class="video-fallback" id="video-fallback">
+                <span>Camera standby</span>
+                <span style="font-size:10px;">Enable camera or continue in Voice / Text mode</span>
+              </div>
+              <div class="video-hud-top">
+                <span class="hud-pill"><span class="live-dot"></span> LIVE STUDIO</span>
+                <span class="hud-pill" id="hud-ats-badge">ATS: —</span>
+              </div>
+            </div>
+
+            <div class="ai-voice-bar">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div class="voice-bars" id="ai-voice-bars">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <div>
+                  <div style="font-size:12.5px; font-weight:500;">AI Executive Interviewer</div>
+                  <div class="mono-stat" id="ai-voice-status" style="font-size:10.5px;">Ready</div>
+                </div>
+              </div>
+              <button class="ghost-btn" id="repeat-question-btn" type="button">Speak Question</button>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+              <button class="ghost-btn" id="toggle-camera-btn" type="button">Camera On/Off</button>
+              <button class="ghost-btn" id="toggle-mic-btn" type="button">Start Voice Mic</button>
+            </div>
+          </div>
+
+          <div class="panel-box spotlight-surface" style="padding:18px;">
+            <div class="pane-meta" style="margin-bottom:8px;">
+              <span class="kicker">Resume ATS Context</span>
+              <span class="mono-stat" id="interview-ats-score">—</span>
+            </div>
+            <div id="interview-ats-gaps" class="mono-stat" style="font-size:11.5px;">—</div>
+          </div>
+        </div>
+
+        <div class="panel-box spotlight-surface">
+          <div class="pane-meta">
+            <span class="kicker" id="question-progress">Question 1 of 6</span>
+            <span class="kw-chip" id="question-source">Resume + Designation</span>
+          </div>
+
+          <div id="question-pills" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;"></div>
+
+          <h2 class="question-prompt-serif" id="question-prompt">Click "Start Mock Interview" to begin.</h2>
+
+          <div class="pane-meta" style="margin-bottom:8px;">
+            <span class="kicker">Your Spoken / Written Answer</span>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="mic-indicator" id="mic-status">Mic idle (speak or type)</span>
+              <button class="ghost-btn" id="inline-mic-btn" type="button" style="padding:4px 10px;">Start Voice Mic</button>
+            </div>
+          </div>
+
+          <div class="hairline-bar" style="height:4px; margin-bottom:10px;" title="Live Microphone Audio Level">
+            <div id="mic-level-fill" class="hairline-bar-fill" style="width:0%; transition: width 0.08s linear;"></div>
+          </div>
+
+          <textarea id="interview-answer" class="editor-area" style="min-height:165px;" placeholder="Speak into your microphone or type your response here..."></textarea>
+
+          <audio id="recorded-audio-preview" controls style="display:none; width:100%; height:34px; margin-top:10px;"></audio>
+
+          <div class="action-footer" style="margin-top:14px;">
+            <button class="ghost-btn" id="finish-interview-btn" type="button">End &amp; Grade Interview</button>
+            <button class="solid-btn" id="submit-answer-btn" type="button">Submit Answer &amp; Next →</button>
+          </div>
+
+          <div id="live-reaction-wrap" class="reaction-box" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- Post-Interview Executive Debrief -->
+      <div id="interview-debrief" style="display:none; margin-top:20px;"></div>
+
+      <div class="action-footer">
+        <button class="ghost-btn" id="back-step3-btn" type="button">← Back to Unstop Mandates</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Sign In / Sign Up & Saved History Modal -->
+  <div class="modal-backdrop" id="auth-modal-backdrop" aria-hidden="true">
+    <div class="auth-dialog">
+      <div class="pane-meta">
+        <span class="kicker" id="auth-modal-title">Account // ATS Lens</span>
+        <button class="ghost-btn" id="auth-close-btn" type="button">Close</button>
+      </div>
+
+      <div id="auth-guest-panel">
+        <div class="auth-tabs">
+          <button class="auth-tab active" data-auth-mode="signin" type="button">Sign In</button>
+          <button class="auth-tab" data-auth-mode="signup" type="button">Sign Up</button>
+        </div>
+
+        <form id="auth-form">
+          <div class="auth-field" id="auth-name-wrap" style="display: none;">
+            <label for="auth-name">Full Name</label>
+            <input id="auth-name" class="input-line" type="text" placeholder="Alex Chen" />
+          </div>
+          <div class="auth-field">
+            <label for="auth-email">Email</label>
+            <input id="auth-email" class="input-line" type="email" required placeholder="you@domain.com" />
+          </div>
+          <div class="auth-field">
+            <label for="auth-password">Password</label>
+            <input id="auth-password" class="input-line" type="password" required minlength="6" placeholder="Min 6 characters" />
+          </div>
+          <div class="auth-field" id="auth-role-wrap" style="display: none;">
+            <label for="auth-role">Target Role (Optional)</label>
+            <input id="auth-role" class="input-line" type="text" placeholder="e.g. Full-Stack Engineer" />
+          </div>
+          <div class="auth-error" id="auth-error"></div>
+          <button id="auth-submit-btn" class="solid-btn" type="submit" style="width: 100%;">Sign In</button>
+        </form>
+      </div>
+
+      <div id="auth-user-panel" style="display: none;">
+        <div class="formula-line" style="margin-bottom: 14px;">
+          <div class="kicker" style="font-size: 9px; margin-bottom: 4px;">Signed In As</div>
+          <div id="auth-user-summary">—</div>
+        </div>
+        <div class="kicker" style="margin-bottom: 8px;">Recent Saved Audits</div>
+        <div id="auth-history-list">
+          <div class="empty-note">No audits saved yet.</div>
+        </div>
+        <button id="auth-signout-btn" class="ghost-btn" type="button" style="width: 100%; justify-content: center; margin-top: 14px;">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
